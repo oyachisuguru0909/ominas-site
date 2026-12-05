@@ -1,0 +1,56 @@
+# 下書きPRがマージ（公開）されたら、コラム一覧・サイトマップを更新し、X記事の下書きを作る
+name: コラム一覧の更新とX記事
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'automation/articles/**'
+      - 'automation/templates/**'
+      - 'automation/config.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: column-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 記事・コラム一覧・サイトマップを作り直す
+        run: node automation/scripts/build.mjs
+
+      - name: X記事を作る
+        env:
+          X_ARTICLE_MODE: ${{ vars.X_ARTICLE_MODE }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+        run: node automation/scripts/publish-x.mjs
+
+      - name: 変更を保存する
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add column sitemap.xml robots.txt automation/articles
+          if git diff --cached --quiet; then
+            echo "変更はありません。"
+            exit 0
+          fi
+          git commit -m "コラム一覧・サイトマップを更新"
+          git pull --rebase origin main
+          git push origin HEAD:main
