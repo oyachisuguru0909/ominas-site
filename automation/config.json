@@ -41,10 +41,10 @@
     "max_tokens": 64000
   },
   "x": {
-    "link_text": "続きと詳しい手順は、OMINASのサイトにまとめています。"
+    "link_text": "▼詳しい手順はこちら"
   },
   "note": {
-    "link_text": "詳しい手順は、OMINASのサイトのコラムにまとめています。"
+    "link_text": "▼コラムはこちら"
   },
   "ga4_measurement_id": "",
   "static_pages": ["/", "/rpo", "/medi-ho", "/genba", "/spothunter", "/tossup", "/scoutman"]
