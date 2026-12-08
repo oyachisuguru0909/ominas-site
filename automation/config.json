@@ -1,0 +1,51 @@
+{
+  "site_url": "https://ominas.net",
+  "site_name": "株式会社OMINAS",
+  "column": {
+    "name": "採用コラム",
+    "path": "/column",
+    "description": "障害福祉・介護・医療の事業所向けに、求人の出し方、求人媒体の使い方、人員基準と資格、開業前のスタッフ集めまで、採用の疑問に答えるコラムです。"
+  },
+  "author": {
+    "name": "大矢知 卓",
+    "title": "株式会社OMINAS 代表取締役",
+    "profile": "自社で障害福祉事業所を6事業所運営しながら、医療・障害福祉に特化した採用代行「メディホー」を手がける。有資格者採用の業界歴14年。",
+    "x_url": "https://x.com/headhunting_583",
+    "facebook_url": "https://www.facebook.com/suguru.oyachi.5"
+  },
+  "ai_disclosure": "",
+  "cta": {
+    "heading": "採用のお悩み、まずは無料でご相談ください",
+    "text": "医療・障害福祉に特化した採用代行「メディホー」。月額10万円からの定額制で、成果報酬はありません。求人原稿の作成・改善から、スカウト、応募者対応、面接日程の調整まで、まとめてお任せいただけます。",
+    "button_label": "無料相談フォームを開く",
+    "button_url": "https://forms.gle/NCGKycmauKqrqZzb7",
+    "sub_label": "メディホーの詳しい内容を見る",
+    "sub_url": "/medi-ho"
+  },
+  "service_facts": [
+    "株式会社OMINASは、愛知県清須市の採用代行（RPO）会社。",
+    "代表の大矢知卓は、自社で障害福祉事業所を6事業所運営している。毎日、福祉の現場で採用をしている当事者。",
+    "医療・障害福祉に特化した採用代行「メディホー」を運営。月額10万円からの定額制で、成果報酬なし。全国対応。",
+    "ジョブメドレー、ヘッドハンティング、Airワーク、Timee、ハローワーク、リクルートダイレクトスカウト、人材紹介会社（エージェント）、転職フェアの8つの採用手段を横断して運用している。",
+    "求人原稿の作成・改善、スカウトメール、応募者対応、面接日程の調整、面接代行、月次レポートまで対応している。"
+  ],
+  "notion": {
+    "data_source_id": "36b2a253-4f0d-8048-994a-000bdd6da737",
+    "database_id": "36b2a2534f0d8028b04dddb63b6ac723",
+    "exclude_types": ["商談", "面談"],
+    "max_notes": 6,
+    "max_pages_to_scan": 500
+  },
+  "ai": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 24000
+  },
+  "x": {
+    "link_text": "続きと詳しい手順は、OMINASのサイトにまとめています。"
+  },
+  "note": {
+    "link_text": "詳しい手順は、OMINASのサイトのコラムにまとめています。"
+  },
+  "ga4_measurement_id": "",
+  "static_pages": ["/", "/rpo", "/medi-ho", "/genba", "/spothunter", "/tossup", "/scoutman"]
+}

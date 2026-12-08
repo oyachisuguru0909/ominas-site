@@ -1,0 +1,64 @@
+# 毎朝6時（日本時間）に、コラムの下書きを1本作り、確認用のPRを開く
+name: コラム下書きの自動作成
+
+on:
+  schedule:
+    - cron: '0 21 * * *' # 日本時間 6:00
+  workflow_dispatch:
+    inputs:
+      topic_id:
+        description: 'テーマ番号（例：T005）。空欄なら次のテーマ'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: column-generate
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 下書きを作ったことのあるテーマを確認
+        id: prs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh pr list --state all --limit 500 --json headRefName \
+            --jq '[.[].headRefName | select(startswith("column/")) | ltrimstr("column/")] | join(",")')
+          echo "ids=${ids}" >> "$GITHUB_OUTPUT"
+
+      - name: AIで記事を作る
+        id: gen
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          TOPIC_ID: ${{ github.event.inputs.topic_id }}
+          EXCLUDE_TOPICS: ${{ steps.prs.outputs.ids }}
+          PR_BODY_PATH: ${{ runner.temp }}/pr-body.md
+        run: node automation/scripts/generate.mjs
+
+      - name: 確認用のPRを開く
+        if: steps.gen.outputs.created == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: column/${{ steps.gen.outputs.topic_id }}
+          commit-message: 'コラム下書き：${{ steps.gen.outputs.title }}'
+          title: '【コラム下書き】${{ steps.gen.outputs.title }}'
+          body-path: ${{ runner.temp }}/pr-body.md
+          add-paths: |
+            column/*.html
+            automation/articles/*.json
+            automation/drafts/**
