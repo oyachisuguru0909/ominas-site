@@ -48,18 +48,50 @@ async function queryAll(url, version, token, maxPages) {
   return results;
 }
 
+// データベースの中にあるデータソースのIDを調べる（設定のIDが合わないときの予備）
+async function findDataSourceId(token, databaseId) {
+  const res = await fetch(`${API}/databases/${databaseId}`, {
+    headers: { Authorization: `Bearer ${token}`, 'Notion-Version': '2025-09-03' },
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    const err = new Error(`Notion API ${res.status}: ${text.slice(0, 300)}`);
+    err.status = res.status;
+    throw err;
+  }
+  const data = await res.json();
+  const id = data.data_sources?.[0]?.id;
+  if (!id) throw new Error('データベースの中にデータソースが見つかりません。');
+  return id;
+}
+
 export async function fetchNotes(token, notionConfig) {
   const max = notionConfig.max_pages_to_scan || 500;
+  const errors = [];
+  // 1. 設定にあるデータソースIDで読む
   try {
-    // 新しいAPI（データソース単位）
     const pages = await queryAll(`${API}/data_sources/${notionConfig.data_source_id}/query`, '2025-09-03', token, max);
     return pages.map(toNote);
   } catch (e) {
-    if (e.status === 401) throw e;
-    // 古いAPI（データベース単位）でもう一度
+    if (e.status === 401) throw new Error(`NOTION_TOKEN が正しくありません（${e.message}）`);
+    errors.push(`データソース：${e.message}`);
+  }
+  // 2. データベースIDからデータソースIDを調べ直して読む
+  try {
+    const dsId = await findDataSourceId(token, notionConfig.database_id);
+    const pages = await queryAll(`${API}/data_sources/${dsId}/query`, '2025-09-03', token, max);
+    return pages.map(toNote);
+  } catch (e) {
+    errors.push(`データベース：${e.message}`);
+  }
+  // 3. 古いAPIで読む
+  try {
     const pages = await queryAll(`${API}/databases/${notionConfig.database_id}/query`, '2022-06-28', token, max);
     return pages.map(toNote);
+  } catch (e) {
+    errors.push(`旧API：${e.message}`);
   }
+  throw new Error(errors.join(' ／ '));
 }
 
 // テーマのキーワードに近いメモを、点数の高い順に選ぶ
