@@ -56,7 +56,7 @@ jobs:
         with:
           branch: column/${{ steps.gen.outputs.topic_id }}
           commit-message: 'コラム下書き：${{ steps.gen.outputs.title }}'
-          title: '【コラム下書き】${{ steps.gen.outputs.title }}'
+          title: ${{ steps.gen.outputs.pr_title }}
           body-path: ${{ runner.temp }}/pr-body.md
           add-paths: |
             column/*.html

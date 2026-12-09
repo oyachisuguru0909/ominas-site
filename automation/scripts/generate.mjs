@@ -146,7 +146,26 @@ const xText = a.x_article.blocks
   .map((b) => ({ heading: '■ ', subheading: '▼ ', bullet: '・', numbered: '・' }[b.type] || '') + b.text)
   .join('\n\n');
 const fence = '````';
+// 自動公開するか（制度のテーマは手動）と、公開が今日か明日か
+const ap = config.auto_publish || {};
+const autoOn = ap.enabled !== false && !(ap.manual_themes || []).includes(article.theme);
+const [hh, mm] = String(ap.publish_time_jst || '18:13').split(':').map(Number);
+const nowMs = process.env.NOW ? new Date(process.env.NOW).getTime() : Date.now();
+const jst = new Date(nowMs + 9 * 3600000);
+const publishMs = Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), jst.getUTCDate(), hh, mm) - 9 * 3600000;
+const day = nowMs + (ap.min_age_hours ?? 3) * 3600000 <= publishMs ? '今日' : '明日';
+
 const pr = [];
+// 代表あてにメンションして、GitHubから通知メールが届くようにする
+const notifyUser = (config.notify_github_user || '').trim();
+if (notifyUser) {
+  pr.push(
+    autoOn
+      ? `@${notifyUser} 今日のコラムの下書きです。何もしなければ${day}の${ap.time_label || '夕方'}に自動で公開されます。`
+      : `@${notifyUser} 【確認が必要です】今日の下書きは制度のテーマのため、自動では公開されません。中身を確認して、問題なければマージしてください。`
+  );
+  pr.push('');
+}
 pr.push(`## 今日のコラム下書き`);
 pr.push('');
 pr.push(`**${article.title}**`);
@@ -155,16 +174,8 @@ pr.push(`- 狙う検索キーワード：${article.keyword}`);
 pr.push(`- 分野：${article.theme}（テーマ番号 ${article.id}）`);
 pr.push(`- 公開されるURL：${url}`);
 pr.push('');
-const ap = config.auto_publish || {};
-const autoOn = ap.enabled !== false && !(ap.manual_themes || []).includes(article.theme);
 pr.push('### 公開のしかた');
 if (autoOn) {
-  // 自動公開の時刻（日本時間）までに min_age_hours 時間あれば「今日」、なければ「明日」
-  const [hh, mm] = String(ap.publish_time_jst || '18:13').split(':').map(Number);
-  const nowMs = process.env.NOW ? new Date(process.env.NOW).getTime() : Date.now();
-  const jst = new Date(nowMs + 9 * 3600000);
-  const publishMs = Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), jst.getUTCDate(), hh, mm) - 9 * 3600000;
-  const day = nowMs + (ap.min_age_hours ?? 3) * 3600000 <= publishMs ? '今日' : '明日';
   pr.push(`- **何もしなければ、${day}の${ap.time_label || '夕方'}に自動で公開されます**`);
   pr.push('- 公開したくない場合は、それまでにこの画面の下の **Close pull request** を押してください。翌日は次のテーマで作ります');
   pr.push('- すぐに公開したい場合は **Merge pull request** を押してください');
@@ -221,3 +232,4 @@ setOutput('created', 'true');
 setOutput('topic_id', topic.id);
 setOutput('slug', slug);
 setOutput('title', article.title.slice(0, 80));
+setOutput('pr_title', `${autoOn ? '【コラム下書き】' : '【要確認・コラム下書き】'}${article.title.slice(0, 80)}`);
