@@ -155,10 +155,25 @@ pr.push(`- 狙う検索キーワード：${article.keyword}`);
 pr.push(`- 分野：${article.theme}（テーマ番号 ${article.id}）`);
 pr.push(`- 公開されるURL：${url}`);
 pr.push('');
+const ap = config.auto_publish || {};
+const autoOn = ap.enabled !== false && !(ap.manual_themes || []).includes(article.theme);
 pr.push('### 公開のしかた');
-pr.push('1. 下の「本文」を開いて中身を確認してください（Vercelのプレビューが付いたら、そのURLの末尾に `/column/' + slug + '` を付けると見た目も確認できます）');
-pr.push('2. 問題なければ、この画面の下の **Merge pull request** を押すと公開されます');
-pr.push('3. このテーマを出したくない場合は **Close pull request** を押してください。翌朝は次のテーマで作ります');
+if (autoOn) {
+  // 自動公開の時刻（日本時間）までに min_age_hours 時間あれば「今日」、なければ「明日」
+  const [hh, mm] = String(ap.publish_time_jst || '18:13').split(':').map(Number);
+  const nowMs = process.env.NOW ? new Date(process.env.NOW).getTime() : Date.now();
+  const jst = new Date(nowMs + 9 * 3600000);
+  const publishMs = Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), jst.getUTCDate(), hh, mm) - 9 * 3600000;
+  const day = nowMs + (ap.min_age_hours ?? 3) * 3600000 <= publishMs ? '今日' : '明日';
+  pr.push(`- **何もしなければ、${day}の${ap.time_label || '夕方'}に自動で公開されます**`);
+  pr.push('- 公開したくない場合は、それまでにこの画面の下の **Close pull request** を押してください。翌日は次のテーマで作ります');
+  pr.push('- すぐに公開したい場合は **Merge pull request** を押してください');
+} else {
+  pr.push(`- **このテーマ（${article.theme}）は制度の内容を含むため、自動では公開されません**`);
+  pr.push('- 下の「公開前に確認してほしい事実」を確かめて、問題なければ **Merge pull request** を押すと公開されます');
+  pr.push('- 出したくない場合は **Close pull request** を押してください。翌日は次のテーマで作ります');
+}
+pr.push('- 見た目を確認したい場合は、Vercelのプレビューが付いたら、そのURLの末尾に `/column/' + slug + '` を付けて開いてください');
 pr.push('');
 if (warnings.length) {
   pr.push('### 自動チェックで気になった点');

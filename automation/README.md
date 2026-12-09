@@ -1,7 +1,9 @@
 # 採用コラムの自動作成のしくみ
 
 毎朝6時過ぎ（日本時間）に、AIがコラムの下書きを1本作り、GitHubに確認用のPR（プルリクエスト）を開きます。
-スマホでPRを開いて中身を確認し、**Merge pull request** を押すと ominas.net/column に公開されます。
+何もしなければ、その日の18時過ぎに自動で ominas.net/column に公開されます（作られてから3時間たっていない場合は翌日の18時過ぎ）。
+ただし「人員基準と資格」のテーマは制度の内容を含むため自動では公開せず、**Merge pull request** を押したときだけ公開されます。
+自動公開の設定は `config.json` の `auto_publish` で変えられます（`enabled` を `false` にすると、すべて手動に戻ります。公開の時刻を変えるときは、`publish_time_jst` と `.github/workflows/column-auto-publish.yml` の時刻を両方変えてください）。
 
 ## 全体の流れ
 
@@ -49,9 +51,10 @@ Googleサーチコンソールに ominas.net を登録し、サイトマップ `
 ## 毎日の使い方
 
 1. 朝、PRの通知が届く（GitHubのアプリかメール）
-2. PRの説明にある「本文」「公開前に確認してほしい事実」を確認する
-3. 問題なければ **Merge pull request**、出したくなければ **Close pull request**
-4. note用の原稿はPRの説明に載っているので、コピーしてnoteに貼る
+2. 気になるときだけ、PRの説明にある「本文」「公開前に確認してほしい事実」を確認する
+3. 何もしなければ18時過ぎに自動で公開。出したくなければ、それまでに **Close pull request**
+4. 「人員基準と資格」のテーマだけは、確認して **Merge pull request** を押す
+5. note用の原稿はPRの説明に載っているので、コピーしてnoteに貼る
 
 PRにVercelのプレビューが付いたら、そのURLの末尾に `/column/〇〇` を付けると、公開前の見た目も確認できます。
 
