@@ -53,6 +53,20 @@
     "manual_themes": ["人員基準と資格"],
     "min_age_hours": 3
   },
+  "organization": {
+    "name": "株式会社OMINAS",
+    "alternate_name": "OMINAS",
+    "description": "愛知県清須市の採用代行（RPO）会社。医療・障害福祉に特化した採用代行「メディホー」を運営し、自社でも障害福祉事業所を運営している。",
+    "address": { "country": "JP", "region": "愛知県", "locality": "清須市", "street": "阿原池之表101-1" },
+    "area_served": "JP",
+    "knows_about": ["採用代行（RPO）", "医療・障害福祉の採用", "求人原稿の作成と改善", "スカウト運用"],
+    "author_job_title": "代表取締役",
+    "author_knows_about": ["医療・障害福祉の採用", "有資格者の採用", "障害福祉事業所の運営"]
+  },
+  "indexnow": {
+    "enabled": true,
+    "key": "f1337d648a13223ca74a40ddafa320be"
+  },
   "notify_github_user": "oyachisuguru0909",
   "ga4_measurement_id": "",
   "static_pages": ["/", "/rpo", "/medi-ho", "/genba", "/spothunter", "/tossup", "/scoutman"]

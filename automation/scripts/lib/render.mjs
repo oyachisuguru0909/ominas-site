@@ -34,6 +34,47 @@ export function articleUrl(config, slug) {
   return `${config.site_url}${config.column.path}/${slug}`;
 }
 
+// 会社と著者を表す構造化データ。どのページでも同じID（@id）で示し、AIや検索エンジンが同じ会社・同じ人だと結び付けやすくする
+export function entityNodes(config) {
+  const site = config.site_url.replace(/\/$/, '');
+  const org = config.organization || {};
+  const orgId = `${site}/#organization`;
+  const personId = `${site}/#author`;
+  const addr = org.address || {};
+  const organization = {
+    '@type': 'Organization',
+    '@id': orgId,
+    name: org.name || config.site_name,
+    ...(org.alternate_name ? { alternateName: org.alternate_name } : {}),
+    url: `${site}/`,
+    ...(org.description ? { description: org.description } : {}),
+    ...(addr.locality
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            addressCountry: addr.country || 'JP',
+            addressRegion: addr.region,
+            addressLocality: addr.locality,
+            streetAddress: addr.street,
+          },
+        }
+      : {}),
+    ...(org.area_served ? { areaServed: org.area_served } : {}),
+    ...(org.knows_about?.length ? { knowsAbout: org.knows_about } : {}),
+  };
+  const person = {
+    '@type': 'Person',
+    '@id': personId,
+    name: config.author.name,
+    jobTitle: org.author_job_title || config.author.title,
+    worksFor: { '@id': orgId },
+    description: config.author.profile,
+    sameAs: [config.author.x_url, config.author.facebook_url].filter(Boolean),
+    ...(org.author_knows_about?.length ? { knowsAbout: org.author_knows_about } : {}),
+  };
+  return { orgId, personId, organization, person };
+}
+
 export function renderArticle(article, config) {
   const tpl = readText(path.join(AUTO, 'templates', 'article.html'));
   const { html: body, toc } = decorateBody(article.body_html);
@@ -43,24 +84,27 @@ export function renderArticle(article, config) {
         .map((t) => `<li><a href="#${t.id}">${escapeHtml(t.text)}</a></li>`)
         .join('')}</ol></nav>`
     : '';
+  const ent = entityNodes(config);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'Article',
+        '@id': `${url}#article`,
         headline: article.title,
         description: article.description,
         datePublished: article.date,
         dateModified: article.updated || article.date,
         mainEntityOfPage: url,
-        author: {
-          '@type': 'Person',
-          name: config.author.name,
-          jobTitle: config.author.title,
-          sameAs: [config.author.x_url, config.author.facebook_url].filter(Boolean),
-        },
-        publisher: { '@type': 'Organization', name: config.site_name, url: config.site_url },
+        inLanguage: 'ja',
+        ...(article.theme ? { articleSection: article.theme } : {}),
+        ...(article.keyword ? { keywords: article.keyword } : {}),
+        author: { '@id': ent.personId },
+        publisher: { '@id': ent.orgId },
+        isPartOf: { '@id': `${config.site_url}${config.column.path}#collection` },
       },
+      ent.organization,
+      ent.person,
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -107,13 +151,42 @@ export function renderIndex(articles, config) {
         .join('\n')}\n    </ul>`
     : '    <p class="idx-empty">記事を準備しています。もうしばらくお待ちください。</p>';
   const url = `${config.site_url}${config.column.path}`;
+  const ent = entityNodes(config);
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: config.column.name,
-    description: config.column.description,
-    url,
-    publisher: { '@type': 'Organization', name: config.site_name, url: config.site_url },
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${url}#collection`,
+        name: config.column.name,
+        description: config.column.description,
+        url,
+        inLanguage: 'ja',
+        publisher: { '@id': ent.orgId },
+        ...(articles.length
+          ? {
+              mainEntity: {
+                '@type': 'ItemList',
+                itemListElement: articles.slice(0, 50).map((a, i) => ({
+                  '@type': 'ListItem',
+                  position: i + 1,
+                  url: articleUrl(config, a.slug),
+                  name: a.title,
+                })),
+              },
+            }
+          : {}),
+      },
+      ent.organization,
+      ent.person,
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${config.site_url}/` },
+          { '@type': 'ListItem', position: 2, name: config.column.name, item: url },
+        ],
+      },
+    ],
   };
   return fill(tpl, {
     ...commonValues(config),
