@@ -34,7 +34,7 @@
     "database_id": "36b2a2534f0d8095b2d6fadfe39a1460",
     "exclude_types": ["商談", "面談"],
     "max_notes": 6,
-    "max_pages_to_scan": 500
+    "max_pages_to_scan": 3000
   },
   "ai": {
     "model": "claude-sonnet-5-5",

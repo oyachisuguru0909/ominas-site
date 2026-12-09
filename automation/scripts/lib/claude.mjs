@@ -55,8 +55,8 @@ const ARTICLE_SCHEMA = {
     },
     used_notes: {
       type: 'array',
-      items: { type: 'string' },
-      description: '実際に使った材料メモのタイトル。使っていなければ空の配列。',
+      items: { type: 'integer' },
+      description: '実際に使った材料メモの番号（「メモ2」なら 2）。使っていなければ空の配列。',
     },
   },
   required: ['title', 'description', 'slug', 'lead', 'body_html', 'x_article', 'note_post', 'fact_check', 'used_notes'],
