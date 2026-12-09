@@ -46,6 +46,13 @@
   "note": {
     "link_text": "▼コラムはこちら"
   },
+  "auto_publish": {
+    "enabled": true,
+    "time_label": "18時過ぎ",
+    "publish_time_jst": "18:13",
+    "manual_themes": ["人員基準と資格"],
+    "min_age_hours": 3
+  },
   "ga4_measurement_id": "",
   "static_pages": ["/", "/rpo", "/medi-ho", "/genba", "/spothunter", "/tossup", "/scoutman"]
 }

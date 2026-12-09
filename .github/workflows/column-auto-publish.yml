@@ -1,0 +1,41 @@
+# 毎日18時過ぎ（日本時間）に、コラムの下書きPRを自動で公開する
+# 制度のテーマ（人員基準と資格）は自動では公開しない。公開をやめたい下書きは、それまでにPRを Close する
+name: コラムの自動公開
+
+on:
+  schedule:
+    - cron: '13 9 * * *' # 日本時間 18:13（毎時0分は混み合いやすいため少しずらす）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: column-auto-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 下書きを公開する
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node automation/scripts/auto-publish.mjs
+
+      # この仕組みでのマージでは「コラム一覧の更新」が自動で動かないため、ここで動かす
+      - name: コラム一覧・サイトマップを更新する
+        if: steps.publish.outputs.merged_count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run column-build.yml --ref main
