@@ -53,6 +53,7 @@
     "manual_themes": ["人員基準と資格"],
     "min_age_hours": 3
   },
+  "notify_github_user": "oyachisuguru0909",
   "ga4_measurement_id": "",
   "static_pages": ["/", "/rpo", "/medi-ho", "/genba", "/spothunter", "/tossup", "/scoutman"]
 }
