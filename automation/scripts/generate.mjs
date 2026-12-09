@@ -19,7 +19,7 @@ import {
   htmlToReadable,
   setOutput,
 } from './lib/util.mjs';
-import { fetchNotes, pickNotes } from './lib/notion.mjs';
+import { fetchNotes, pickNotes, describeUsedNotes } from './lib/notion.mjs';
 import { buildUserMessage, generateWithClaude, validateArticle } from './lib/claude.mjs';
 import { renderArticle, articleUrl } from './lib/render.mjs';
 
@@ -111,6 +111,8 @@ if (!/<h2>/.test(body)) warnings.push('本文に見出し（h2）がありませ
 const missingWords = topic.検索キーワード.split(/\s+/).filter((w) => w && !a.title.includes(w));
 if (missingWords.length) warnings.push(`タイトルに検索キーワードの一部（${missingWords.join('・')}）が入っていません。`);
 
+const usedNotes = describeUsedNotes(a.used_notes, notes);
+
 const article = {
   id: topic.id,
   slug,
@@ -123,7 +125,7 @@ const article = {
   date: today,
   updated: today,
   fact_check: a.fact_check,
-  used_notes: a.used_notes,
+  used_notes: usedNotes,
   model: modelUsed,
   x: { status: 'pending' },
 };
@@ -169,7 +171,10 @@ else pr.push('- 特になし');
 pr.push('');
 pr.push('### 材料にしたSUGURU脳DBのメモ');
 pr.push(notesStatus);
-if (a.used_notes.length) for (const n of a.used_notes) pr.push(`- ${n}`);
+if (usedNotes.length) {
+  pr.push(`このうち${usedNotes.length}件を記事に使いました（公開リポジトリのため題名は載せていません。リンクはNotionにログインすると開けます）。`);
+  for (const n of usedNotes) pr.push(`- [メモ${n.no}](${n.link})（${n.type || '種別なし'}・${n.date || '日付なし'}）`);
+}
 pr.push('');
 pr.push('<details><summary>本文（テキスト版）</summary>');
 pr.push('');

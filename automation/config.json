@@ -34,17 +34,17 @@
     "database_id": "36b2a2534f0d8095b2d6fadfe39a1460",
     "exclude_types": ["商談", "面談"],
     "max_notes": 6,
-    "max_pages_to_scan": 500
+    "max_pages_to_scan": 3000
   },
   "ai": {
     "model": "claude-sonnet-5-5",
     "max_tokens": 64000
   },
   "x": {
-    "link_text": "続きと詳しい手順は、OMINASのサイトにまとめています。"
+    "link_text": "▼詳しい手順はこちら"
   },
   "note": {
-    "link_text": "詳しい手順は、OMINASのサイトのコラムにまとめています。"
+    "link_text": "▼コラムはこちら"
   },
   "ga4_measurement_id": "",
   "static_pages": ["/", "/rpo", "/medi-ho", "/genba", "/spothunter", "/tossup", "/scoutman"]

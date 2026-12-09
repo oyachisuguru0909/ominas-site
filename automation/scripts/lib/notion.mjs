@@ -8,6 +8,7 @@ function plain(richArray) {
 function toNote(page) {
   const p = page.properties || {};
   return {
+    id: page.id || '',
     title: plain(p['名前']?.title),
     learning: plain(p['学び']?.rich_text),
     action: plain(p['アクション']?.rich_text),
@@ -112,4 +113,20 @@ export function pickNotes(notes, keywords, { excludeTypes = [], max = 6 } = {}) 
     .filter((n) => n.score > 0)
     .sort((a, b) => b.score - a.score || (b.date || '').localeCompare(a.date || ''));
   return scored.slice(0, max);
+}
+
+// AIが使ったと答えたメモ（番号）を、公開しても問題のない情報（種別・日付・Notionのリンク）にする。
+// このリポジトリは公開されているため、メモの題名や中身は残さない。
+export function describeUsedNotes(usedNumbers, notes) {
+  const seen = new Set();
+  const out = [];
+  for (const raw of Array.isArray(usedNumbers) ? usedNumbers : []) {
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < 1 || n > notes.length || seen.has(n)) continue;
+    seen.add(n);
+    const note = notes[n - 1];
+    const id = (note.id || '').replace(/-/g, '');
+    out.push({ no: n, type: note.type || '', date: note.date || '', link: id ? `https://www.notion.so/${id}` : '' });
+  }
+  return out;
 }
