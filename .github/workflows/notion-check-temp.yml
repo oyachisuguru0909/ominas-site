@@ -1,0 +1,20 @@
+# 一時的な確認用：SUGURU脳DBを読めるかを確かめる（確認後にブランチごと削除します）
+name: SUGURU脳DBの接続チェック（一時）
+on:
+  push:
+    branches: ['check/notion-access']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: SUGURU脳DBを読めるか確認
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: node automation/scripts/check-notion.mjs
