@@ -54,3 +54,17 @@ jobs:
           git commit -m "コラム一覧・サイトマップを更新"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      # 公開（Vercelへの反映）が終わるのを待ってから、新しいページをBingなどに知らせる
+      - name: 新しいページを検索エンジンに知らせる（IndexNow）
+        run: node automation/scripts/indexnow.mjs
+
+      - name: 知らせた記録を保存する
+        run: |
+          git add automation/state
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "IndexNowの通知記録を更新"
+          git pull --rebase origin main
+          git push origin HEAD:main
