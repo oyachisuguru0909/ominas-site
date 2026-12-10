@@ -164,6 +164,15 @@
   .prlist li::before{content:"✓";color:var(--ink);font-weight:900;flex:none;}
   .prnote{font-size:13.5px;color:var(--ink-2);margin-bottom:26px;}
   .prnote b{color:var(--ink);font-weight:700;}
+.prgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:960px;margin:0 auto;align-items:stretch;}
+.prgrid .prbox{max-width:none;margin:0;display:flex;flex-direction:column;padding:42px 40px 38px;}
+.prbox.feat{border:2px solid var(--ink);position:relative;}
+.prbox .badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:"Archivo";font-weight:700;font-size:10.5px;letter-spacing:.14em;padding:6px 16px;border-radius:999px;white-space:nowrap;}
+.prbox.apply .plan::after{content:"APPLICANTS ONLY";}
+.prbox .amt{font-size:clamp(44px,6vw,62px);}
+.prbox .prlist{grid-template-columns:1fr;}
+.prbox .btn{margin-top:auto;}
+@media(max-width:820px){.prgrid{grid-template-columns:1fr;}}
 
   /* flow */
   .flow{background:var(--bg);}
@@ -394,23 +403,46 @@
       <h2 class="h">採用機能、まるごと定額。</h2>
       <p class="lead-2">採用に関わるすべてをカバーする、フルカバープラン。</p>
     </div>
-    <div class="prbox rv">
-      <div class="plan">フルカバープラン</div>
-      <div class="amt mono"><small>¥</small>300,000<span class="per">〜／月</span></div>
-      <div class="tax">税抜・月額定額／成果報酬なし</div>
-      <ul class="prlist">
-        <li>採用戦略の設計・運用</li>
-        <li>全媒体の運用・原稿制作</li>
-        <li>スカウト・候補者対応</li>
-        <li>一次・二次面接の代行</li>
-        <li>新卒採用・インターン構築</li>
-        <li>転職フェア運営代行</li>
-        <li>紹介会社の窓口対応</li>
-        <li>採用の内製化支援</li>
-      </ul>
-      <p class="prnote">まずは特定の領域から始めたい方へ。<b>各専門サービス（メディホーは月額10万円〜）</b>単体でのご利用も可能です。貴社の課題に合わせて、柔軟にプランを設計します。</p>
-      <a href="https://forms.gle/VPLuFETVKSXnFNXf6" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;">このプランで相談する <span class="arr">→</span></a>
+    <div class="prgrid">
+
+      <!-- 応募獲得だけプラン -->
+      <div class="prbox apply rv">
+        <div class="plan">応募獲得だけプラン</div>
+        <div class="amt mono"><small>¥</small>100,000<span class="per">〜／月</span></div>
+        <div class="tax">税抜・月額定額／成果報酬なし</div>
+        <ul class="prlist">
+          <li>採用媒体の運用代行</li>
+          <li>求人原稿の制作・改善</li>
+          <li>スカウト送信・配信設計</li>
+          <li>応募獲得までをコミット</li>
+        </ul>
+        <p class="prnote">「とにかく応募を集めたい」方へ。<b>応募獲得に特化</b>し、面接・選考は貴社で対応。まずはここから始められます。</p>
+        <a href="https://forms.gle/VPLuFETVKSXnFNXf6" target="_blank" rel="noopener" class="btn btn-ghost" style="width:100%;">このプランで相談する <span class="arr">→</span></a>
+      </div>
+
+      <!-- フルカバープラン -->
+      <div class="prbox feat rv">
+        <span class="badge">おすすめ ／ まるごと代行</span>
+        <div class="plan">フルカバープラン</div>
+        <div class="amt mono"><small>¥</small>300,000<span class="per">〜／月</span></div>
+        <div class="tax">税抜・月額定額／成果報酬なし</div>
+        <ul class="prlist">
+          <li>採用戦略の設計・運用</li>
+          <li>全媒体の運用・原稿制作</li>
+          <li>スカウト・候補者対応</li>
+          <li>一次・二次面接の代行</li>
+          <li>新卒採用・インターン構築</li>
+          <li>転職フェア運営代行</li>
+          <li>紹介会社の窓口対応</li>
+          <li>採用の内製化支援</li>
+        </ul>
+        <p class="prnote">採用に関わる<b>すべてを、ひとつの窓口で。</b>戦略から面接・定着まで一気通貫でお引き受けします。</p>
+        <a href="https://forms.gle/VPLuFETVKSXnFNXf6" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;">このプランで相談する <span class="arr">→</span></a>
+      </div>
+
     </div>
+
+    <p class="prnote rv" style="text-align:center;max-width:720px;margin:30px auto 0;">医療・福祉など特定領域は、各専門サービス（メディホーは月額10万円〜）単体でのご利用も可能です。貴社の課題に合わせて柔軟に設計します。</p>
   </div>
 </section>
 
